@@ -1,0 +1,12 @@
+---
+import { getProjects } from '../data/projects';
+import { getLocale, getT } from '../i18n';
+import ProjectCard from './ProjectCard.astro';
+const lang = getLocale(Astro.currentLocale);
+const t = getT(lang);
+const projects = getProjects(lang);
+---
+<section id="projects" class="section">
+  <h2>{t('projects.title')}</h2>
+  {projects.map((p) => <ProjectCard project={p} />)}
+</section>

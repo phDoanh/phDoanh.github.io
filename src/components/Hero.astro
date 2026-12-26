@@ -1,0 +1,20 @@
+---
+import { getHero } from '../data/hero';
+import { icons } from '../data/icons';
+import { getLocale, getT } from '../i18n';
+const lang = getLocale(Astro.currentLocale);
+const t = getT(lang);
+const hero = getHero(lang);
+const stats = hero.stats.filter((s) => s.value);
+---
+<div class="hero">
+  <h1>{hero.title}</h1>
+  <p class="hero-lead">{hero.lead}</p>
+  <div class="hero-cta">
+    <a class="btn" href="#projects">{t('hero.viewProject')}<svg class="arrow" viewBox={icons.chevronRight.viewBox} fill="currentColor" aria-hidden="true">{icons.chevronRight.paths.map((p) => <path d={p.d} fill-rule={p.fillRule} />)}</svg></a>
+    <a href="#contact">{t('hero.contactMe')}<svg class="arrow" viewBox={icons.chevronRight.viewBox} fill="currentColor" aria-hidden="true">{icons.chevronRight.paths.map((p) => <path d={p.d} fill-rule={p.fillRule} />)}</svg></a>
+  </div>
+  {stats.length > 0 && (
+    <div class="stats">{stats.map((s) => <p><b>{s.value}</b>{s.label}</p>)}</div>
+  )}
+</div>

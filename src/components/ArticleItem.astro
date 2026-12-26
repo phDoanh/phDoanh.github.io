@@ -1,0 +1,16 @@
+---
+import type { Article } from '../data/types';
+import { articlesBaseUrl } from '../data/articles';
+import { getLocale, getT, localeInfo } from '../i18n';
+interface Props { article: Article }
+const { article: a } = Astro.props;
+const lang = getLocale(Astro.currentLocale);
+const t = getT(lang);
+const date = new Intl.DateTimeFormat(localeInfo[lang].dateLocale, { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(new Date(a.updated));
+---
+<article class="article">
+  <small><time datetime={a.updated}>{t('articles.updated', { date })}</time></small>
+  <h3><a href={`${articlesBaseUrl}${a.path}`}>{a.title}</a></h3>
+  <p>{a.description}</p>
+  <div class="chips">{a.tags.map((tag) => <span class="chip">{tag}</span>)}</div>
+</article>

@@ -1,0 +1,12 @@
+---
+import { getArticles } from '../data/articles';
+import { getLocale, getT } from '../i18n';
+import ArticleItem from './ArticleItem.astro';
+const lang = getLocale(Astro.currentLocale);
+const t = getT(lang);
+const articles = getArticles(lang);
+---
+<section id="articles" class="section">
+  <h2>{t('articles.title')}</h2>
+  {articles.map((a) => <ArticleItem article={a} />)}
+</section>

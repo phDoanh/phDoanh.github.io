@@ -1,0 +1,43 @@
+---
+import { Image, getImage } from 'astro:assets';
+import type { Project } from '../data/types';
+import { icons } from '../data/icons';
+import { getLocale, getT } from '../i18n';
+interface Props { project: Project }
+const { project: p } = Astro.props;
+const lang = getLocale(Astro.currentLocale);
+const t = getT(lang);
+const poster = p.video ? await getImage({ src: p.image, width: 1100, format: 'webp' }) : undefined;
+---
+<article class="project row">
+  <button type="button" class="thumb" aria-label={t('projects.enlarge', { title: p.title })}>
+    <Image src={p.image} alt={p.imageAlt} width={1100} widths={[480, 800, 1100]} sizes="(max-width: 900px) 100vw, 600px" format="webp" />
+  </button>
+  <div class="project-body">
+    <h3>{p.title}</h3>
+    <p class="project-desc">{p.description}</p>
+    <div class="chips">{p.tags.map((tag) => <span class="chip">{tag}</span>)}</div>
+    <p class="row row-tight">
+      {p.links.map((l) => <a href={l.url}>{l.label}<svg class="arrow" viewBox={icons.chevronRight.viewBox} fill="currentColor" aria-hidden="true">{icons.chevronRight.paths.map((p) => <path d={p.d} fill-rule={p.fillRule} />)}</svg></a>)}
+    </p>
+    {p.article && <p><a href={p.article.url}>{p.article.label}<svg class="arrow" viewBox={icons.chevronRight.viewBox} fill="currentColor" aria-hidden="true">{icons.chevronRight.paths.map((p) => <path d={p.d} fill-rule={p.fillRule} />)}</svg></a></p>}
+  </div>
+  <dialog aria-label={p.title}>
+    {p.video
+      ? <video src={p.video} poster={poster?.src} controls preload="none" />
+      : <Image src={p.image} alt={p.imageAlt} width={1100} format="webp" />}
+  </dialog>
+</article>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.project').forEach((card) => {
+    const thumb = card.querySelector<HTMLButtonElement>('.thumb');
+    const dialog = card.querySelector('dialog');
+    if (!thumb || !dialog) return;
+    thumb.addEventListener('click', () => dialog.showModal());
+    dialog.addEventListener('click', (e) => {
+      if (!dialog.querySelector('video') || e.target === dialog) dialog.close();
+    });
+    dialog.addEventListener('close', () => dialog.querySelector('video')?.pause());
+  });
+</script>

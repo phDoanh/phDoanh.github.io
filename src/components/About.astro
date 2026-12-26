@@ -1,0 +1,18 @@
+---
+import { getAbout, getTimeline } from '../data/about';
+import { getLocale, getT } from '../i18n';
+import TimelineEvent from './TimelineEvent.astro';
+const lang = getLocale(Astro.currentLocale);
+const t = getT(lang);
+const about = getAbout(lang);
+const items = getTimeline(lang).filter((i) => i.when && i.title && i.description);
+---
+<section id="about" class="section">
+  <h2>{t('about.title')}</h2>
+  <p class="about-intro prose">{about.intro.before}<a href={about.intro.link.url}>{about.intro.link.label}</a>{about.intro.after}</p>
+  <div class="chips">{about.chips.map((c) => <span class="chip">{c}</span>)}</div>
+  {items.length >= 2 && (
+    <div class="timeline">{items.map((item) => <TimelineEvent item={item} />)}</div>
+  )}
+</section>
+<script>import '../scripts/timeline';</script>

@@ -1,0 +1,22 @@
+---
+import tree from '../data/tree.txt?raw';
+import { getSocials } from '../data/contact';
+import { icons } from '../data/icons';
+import { getLocale, getT } from '../i18n';
+const lang = getLocale(Astro.currentLocale);
+const t = getT(lang);
+const socials = getSocials(lang);
+---
+<section id="contact" class="section">
+  <h2>{t('contact.title')}</h2>
+  <div class="tree">
+    <pre aria-hidden="true">{tree}</pre>
+    {socials.map((s) => (
+      <a class="social" href={s.url} aria-label={s.name} style={`left:${s.left};top:${s.top}`}>
+        <svg viewBox={icons[s.icon].viewBox} fill="currentColor" aria-hidden="true">
+          {icons[s.icon].paths.map((p) => <path d={p.d} fill-rule={p.fillRule} />)}
+        </svg>
+      </a>
+    ))}
+  </div>
+</section>

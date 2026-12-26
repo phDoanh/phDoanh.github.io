@@ -1,0 +1,19 @@
+---
+import { Image } from 'astro:assets';
+import type { TimelineItem } from '../data/types';
+import { icons } from '../data/icons';
+import { getLocale, getT } from '../i18n';
+interface Props { item: TimelineItem }
+const { item } = Astro.props;
+const lang = getLocale(Astro.currentLocale);
+const t = getT(lang);
+---
+<div class="slot">
+  <article class="event">
+    {item.image && <Image class="event-media" src={item.image} alt={item.imageAlt ?? item.title} width={840} format="webp" />}
+    <small>{item.when}</small>
+    <h3>{item.title}</h3>
+    <p>{item.description}</p>
+    {item.proofUrl && <a href={item.proofUrl}>{t('about.proof')}<svg class="arrow" viewBox={icons.chevronRight.viewBox} fill="currentColor" aria-hidden="true">{icons.chevronRight.paths.map((p) => <path d={p.d} fill-rule={p.fillRule} />)}</svg></a>}
+  </article>
+</div>

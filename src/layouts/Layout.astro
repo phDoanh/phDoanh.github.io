@@ -1,0 +1,62 @@
+---
+import { Font } from 'astro:assets';
+import '../styles/global.css';
+import { defaultLocale, getLocale, localeInfo, localizedPath, locales } from '../i18n';
+interface Props { title: string; description: string }
+const { title, description } = Astro.props;
+const lang = getLocale(Astro.currentLocale);
+const info = localeInfo[lang];
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const alternates = locales.map((locale) => ({
+  locale,
+  href: new URL(localizedPath(Astro.url.pathname, locale), Astro.site).href,
+}));
+const defaultHref = new URL(localizedPath(Astro.url.pathname, defaultLocale), Astro.site).href;
+const ogImage = new URL('/og.png', Astro.site).href;
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <script is:inline>
+      (function () {
+        var theme = null;
+        try { theme = localStorage.getItem('theme'); } catch (e) {}
+        if (theme !== 'light' && theme !== 'dark') {
+          theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {alternates.map((alt) => <link rel="alternate" hreflang={alt.locale} href={alt.href} />)}
+    <link rel="alternate" hreflang="x-default" href={defaultHref} />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content={info.ogLocale} />
+    {alternates.filter((alt) => alt.locale !== lang).map((alt) => <meta property="og:locale:alternate" content={localeInfo[alt.locale].ogLocale} />)}
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <Font cssVariable="--font-heading" preload={[{ subset: 'latin', weight: '600' }]} />
+    <Font cssVariable="--font-body" preload={[{ subset: 'latin', weight: '400' }]} />
+    <Font cssVariable="--font-mono" />
+    <Font cssVariable="--font-logo" />
+  </head>
+  <body>
+    <slot />
+    <canvas id="leaves" aria-hidden="true"></canvas>
+    <script>import '../scripts/leaves';</script>
+  </body>
+</html>

@@ -1,0 +1,52 @@
+---
+import { site } from '../data/site';
+import { icons } from '../data/icons';
+import { getLocale, getT, localeInfo, localizedPath, nextLocale } from '../i18n';
+
+const lang = getLocale(Astro.currentLocale);
+const t = getT(lang);
+const next = nextLocale(lang);
+const nextHref = localizedPath(Astro.url.pathname, next);
+const languageLabel = t('header.language', {
+  code: localeInfo[next].code,
+  language: localeInfo[next].label,
+});
+---
+<header class="site-header wrap">
+  <a href="/" class="logo">ph/Doanh</a>
+  <nav class="site-nav" aria-label={t('header.nav')}>
+    {site.anchors.map((id) => <a href={`#${id}`}>{t(`nav.${id}`)}</a>)}
+    <div class="nav-actions">
+      <button type="button" id="theme-toggle" class="icon-btn" aria-label={t('header.theme')} title={t('header.theme')}>
+        <svg class="theme-icon-sun" viewBox={icons.sun.viewBox} fill="currentColor" aria-hidden="true">
+          {icons.sun.paths.map((p) => <path d={p.d} />)}
+        </svg>
+        <svg class="theme-icon-moon" viewBox={icons.moon.viewBox} fill="currentColor" aria-hidden="true">
+          {icons.moon.paths.map((p) => <path d={p.d} />)}
+        </svg>
+      </button>
+      <a
+        id="language-toggle"
+        class="icon-btn"
+        href={nextHref}
+        hreflang={next}
+        aria-label={languageLabel}
+        title={languageLabel}
+      >
+        <svg viewBox={icons.translate.viewBox} fill="currentColor" aria-hidden="true">
+          {icons.translate.paths.map((p) => <path d={p.d} />)}
+        </svg>
+        <span class="lang-code">{localeInfo[lang].code}</span>
+      </a>
+      <button type="button" id="leaves-toggle" class="icon-btn" aria-label={t('header.leaves')} aria-pressed="true" title={t('header.leaves')}>
+        <svg viewBox={icons.power.viewBox} fill="currentColor" aria-hidden="true">
+          {icons.power.paths.map((p) => <path d={p.d} />)}
+        </svg>
+      </button>
+    </div>
+  </nav>
+</header>
+<script>
+  import '../scripts/theme';
+  import '../scripts/language';
+</script>
